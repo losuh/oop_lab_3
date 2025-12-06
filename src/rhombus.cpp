@@ -5,27 +5,6 @@ Rhombus::Rhombus(const Point& p1, const Point& p2, const Point& p3, const Point&
     vertices = {p1, p2, p3, p4};
 }
 
-Rhombus::Rhombus(const Rhombus& other) {
-    vertices = other.vertices;
-}
-
-Rhombus::Rhombus(Rhombus&& other) noexcept {
-    vertices = std::move(other.vertices);
-}
-
-Rhombus& Rhombus::operator=(const Rhombus& other) {
-    if (this != &other) {
-        vertices = other.vertices;
-    }
-    return *this;
-}
-
-Rhombus& Rhombus::operator=(Rhombus&& other) noexcept {
-    if (this != &other) {
-        vertices = std::move(other.vertices);
-    }
-    return *this;
-}
 
 bool Rhombus::operator==(const Figure& other) const {
     const Rhombus* otherRhombus = dynamic_cast<const Rhombus*>(&other);
@@ -40,7 +19,7 @@ Point Rhombus::geometricCenter() const {
         centerX += vertex.x;
         centerY += vertex.y;
     }
-    return Point(centerX / 4, centerY / 4);
+    return Point(centerX / NUM_VERTICES, centerY / NUM_VERTICES);
 }
 
 double Rhombus::area() const {
@@ -60,10 +39,9 @@ void Rhombus::print(std::ostream& os) const {
 }
 
 void Rhombus::read(std::istream& is) {
-    vertices.clear();
-    for (int i = 0; i < 4; ++i) {
+    for (size_t i = 0; i < NUM_VERTICES; ++i) {
         double x, y;
         is >> x >> y;
-        vertices.emplace_back(x, y);
+        vertices[i] = Point(x, y);
     }
 }

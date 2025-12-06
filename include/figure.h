@@ -2,7 +2,7 @@
 #define FIGURE_H
 
 #include <iostream>
-#include <vector>
+#include <array>
 #include <cmath>
 
 struct Point {
@@ -15,18 +15,19 @@ struct Point {
 };
 
 class Figure {
-protected:
-    std::vector<Point> vertices;
-
 public:
+    Figure() = default;
+    Figure(const Figure&) = default;
+    Figure(Figure&&) = default;
     virtual ~Figure() = default;
+
+    Figure& operator=(const Figure& other) = delete;
+    Figure& operator=(Figure&& other) = delete;
 
     virtual Point geometricCenter() const = 0;
     virtual double area() const = 0;
 
     virtual bool operator==(const Figure& other) const = 0;
-    Figure& operator=(const Figure& other) = delete;
-    Figure& operator=(Figure&& other) = delete;
 
     explicit operator double() const {
         return area();

@@ -1,28 +1,38 @@
 #include <iostream>
-#include <vector>
 #include <memory>
+#include <array>
 #include "../include/figure.h"
 #include "../include/rhombus.h"
 #include "../include/fivesquare.h"
 #include "../include/sixsquare.h"
 
+template<size_t MAX_SIZE>
 class FigureArray {
 private:
-    std::vector<std::shared_ptr<Figure>> figures;
+    std::array<std::shared_ptr<Figure>, MAX_SIZE> figures;
+    size_t count = 0;
 
 public:
     void addFigure(std::shared_ptr<Figure> figure) {
-        figures.push_back(figure);
+        if (count < MAX_SIZE) {
+            figures[count++] = figure;
+        } else {
+            std::cout << "Figure array is full!" << std::endl;
+        }
     }
 
-    void removeFigure(int index) {
-        if (index >= 0 && index < static_cast<int>(figures.size())) {
-            figures.erase(figures.begin() + index);
+    void removeFigure(size_t index) {
+        if (index < count) {
+            for (size_t i = index; i < count - 1; ++i) {
+                figures[i] = figures[i + 1];
+            }
+            figures[count - 1] = nullptr;
+            --count;
         }
     }
 
     void printAllFigures() const {
-        for (size_t i = 0; i < figures.size(); ++i) {
+        for (size_t i = 0; i < count; ++i) {
             std::cout << "Figure " << i << ": " << *figures[i] << std::endl;
             Point center = figures[i]->geometricCenter();
             std::cout << "Geometric Center: (" << center.x << ", " << center.y << ")" << std::endl;
@@ -32,19 +42,20 @@ public:
 
     double totalArea() const {
         double total = 0.0;
-        for (const auto& figure : figures) {
-            total += figure->area();
+        for (size_t i = 0; i < count; ++i) {
+            total += figures[i]->area();
         }
         return total;
     }
 
     size_t size() const {
-        return figures.size();
+        return count;
     }
 };
 
 int main() {
-    FigureArray figureArray;
+    const size_t MAX_FIGURES = 100;
+    FigureArray<MAX_FIGURES> figureArray;
     int choice;
 
     std::cout << "Supported figures: Rhombus (4 points), Fivesquare (5 points), Sixsquare (6 points)" << std::endl;
@@ -92,7 +103,7 @@ int main() {
                     break;
                 }
                 std::cout << "Enter index to remove (0-" << figureArray.size() - 1 << "): ";
-                int index;
+                size_t index;
                 std::cin >> index;
                 figureArray.removeFigure(index);
                 std::cout << "Figure removed successfully!" << std::endl;
